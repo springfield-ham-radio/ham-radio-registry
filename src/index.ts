@@ -13,6 +13,8 @@ export type {
   RadioModuleCatalog,
   RadioModuleCatalogEntry,
   CatalogValidationResult,
+  CatalogChannel,
+  ParseModuleCatalogOptions,
 } from './types/module-catalog.js';
 
 // Re-export common types from ham-radio-api
@@ -40,6 +42,8 @@ export {
   parseModuleCatalog,
   compareSemver,
   isApiVersionCompatible,
+  isBetaDriverVersion,
+  compareDriverVersions,
   normalizeIntegrity,
   integrityFromSha256Hex,
 } from './catalog/index.js';

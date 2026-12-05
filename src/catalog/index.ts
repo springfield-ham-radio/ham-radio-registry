@@ -7,6 +7,8 @@ export {
   parseModuleCatalog,
   compareSemver,
   isApiVersionCompatible,
+  isBetaDriverVersion,
+  compareDriverVersions,
   normalizeIntegrity,
   integrityFromSha256Hex,
 } from './module-catalog.js';

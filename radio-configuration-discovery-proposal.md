@@ -14,7 +14,7 @@ The index is [`catalog.json`](https://github.com/springfield-ham-radio/radio-mod
 
 `https://springfield-ham-radio.github.io/radio-module-catalog/catalog.json`
 
-The document shape is [`catalog.schema.json`](https://github.com/springfield-ham-radio/radio-module-catalog/blob/main/catalog.schema.json). Published catalogs use `schemaVersion` `3`. `validateModuleCatalog` / `parseModuleCatalog` in this repo accept schema version `3` and reject `1` and `2` with an explicit error.
+The document shape is [`catalog.schema.json`](https://github.com/springfield-ham-radio/radio-module-catalog/blob/main/catalog.schema.json). Published catalogs use `schemaVersion` `3`. `validateModuleCatalog` / `parseModuleCatalog` in this repo accept schema version `3` and reject `1` and `2` with an explicit error. `catalog-beta.json` (ADR 0015) uses the same schema and is read with `{ channel: 'beta' }`.
 
 ```json
 {
@@ -51,7 +51,7 @@ The document shape is [`catalog.schema.json`](https://github.com/springfield-ham
 
 `parseModuleCatalog` throws when the JSON is invalid or validation fails. Duplicate `id` values (model ids) are rejected. Legacy `radios[]` and `supportedRadios` fields are rejected. Schema versions 1 and 2 fail immediately with that schema error and are not also reported as missing schema version 3 fields.
 
-`id`, `package`, `config`, and the zip filename must agree: `package` is `@springfield/radio-module-<id>`, `config` is `configs/<id>.json`, and the `downloadUrl` path must end in `radio-module-<id>-<version>.zip`. The release tag in the URL may differ from `version`. `id` is lowercase segments separated by hyphens (`baofeng-uv5r`), so retired manufacturer ids (`baofeng`, `kenwood`) and short ids (`uv5r`) do not validate. `version` and `minApiVersion` must be `major.minor.patch` with no `v` prefix and no prerelease suffix.
+`id`, `package`, `config`, and the zip filename must agree: `package` is `@springfield/radio-module-<id>`, `config` is `configs/<id>.json`, and the `downloadUrl` path must end in `radio-module-<id>-<version>.zip`. The release tag in the URL may differ from `version`. `id` is lowercase segments separated by hyphens (`baofeng-uv5r`), so retired manufacturer ids (`baofeng`, `kenwood`) and short ids (`uv5r`) do not validate. `version` and `minApiVersion` must be `major.minor.patch` with no `v` prefix and no prerelease suffix. With `{ channel: 'beta' }`, `version` must instead be `major.minor.patch-beta.n` (`n` a positive integer with no leading zero), a strict `version` is rejected, and `minApiVersion` stays strict.
 
 ### Publishing a module
 
@@ -90,7 +90,7 @@ Catalog sources on a stored radio are `bundled`, `installed`, or `user`.
 
 Browser-safe exports (no `node:fs`):
 
-- `parseModuleCatalog`, `validateModuleCatalog`, `compareSemver`, `isApiVersionCompatible`, `normalizeIntegrity`, `integrityFromSha256Hex`
+- `parseModuleCatalog`, `validateModuleCatalog`, `compareSemver`, `isApiVersionCompatible`, `compareDriverVersions`, `isBetaDriverVersion`, `normalizeIntegrity`, `integrityFromSha256Hex`
 - `hydrateRadioConfig` for `$ref` inlining
 - `validateConfiguration`, `extractCatalogMetadata`, `hashRadioConfig`
 
