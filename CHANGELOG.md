@@ -1,3 +1,13 @@
+## [2.3.0](https://github.com/springfield-ham-radio/ham-radio-registry/compare/v2.2.0...v2.3.0) (2026-12-05)
+
+### Features
+
+* **catalog:** parse the beta catalog channel and export prerelease version compare ([#52](https://github.com/springfield-ham-radio/ham-radio-registry/issues/52)) ([dba504a](https://github.com/springfield-ham-radio/ham-radio-registry/commit/dba504a3d77e785c6139e85ec92c9356999a8b9b)), references [#51](https://github.com/springfield-ham-radio/ham-radio-registry/issues/51)
+
+### Bug Fixes
+
+* **deps:** bump the production-npm group with 2 updates ([#49](https://github.com/springfield-ham-radio/ham-radio-registry/issues/49)) ([6ebc1d3](https://github.com/springfield-ham-radio/ham-radio-registry/commit/6ebc1d3c3e738aa4e53e502e5c1fd6c36802cfe9))
+
 ## [2.2.0](https://github.com/springfield-ham-radio/ham-radio-registry/compare/v2.1.2...v2.2.0) (2026-11-26)
 
 ### Features
