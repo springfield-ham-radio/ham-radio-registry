@@ -1,10 +1,18 @@
-import type { CatalogValidationResult, RadioModuleCatalog, RadioModuleCatalogEntry } from '../types/module-catalog.js';
+import type {
+  CatalogChannel,
+  CatalogValidationResult,
+  ParseModuleCatalogOptions,
+  RadioModuleCatalog,
+  RadioModuleCatalogEntry,
+} from '../types/module-catalog.js';
 
 const INTEGRITY_PATTERN = /^sha256:[a-fA-F0-9]{64}$/;
 const CONFIG_PATH_PATTERN = /^configs\/[^/]+\.json$/;
 /** `baofeng-uv5r`, `kenwood-th-d74`. Rejects retired ids such as `baofeng` and short ids such as `uv5r`. */
 const MODEL_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)+$/;
 const SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+/** `1.0.0-beta.1`. No leading zeros in any number; `n` starts at 1. */
+const BETA_SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-beta\.([1-9]\d*)$/;
 const SUPPORTED_SCHEMA_VERSION = 3;
 
 function expectedPackage(modelId: string): string {
@@ -17,6 +25,10 @@ function expectedConfig(modelId: string): string {
 
 function expectedAssetName(modelId: string, version: string): string {
   return `radio-module-${modelId}-${version}.zip`;
+}
+
+function versionPatternFor(channel: CatalogChannel): RegExp {
+  return channel === 'beta' ? BETA_SEMVER_PATTERN : SEMVER_PATTERN;
 }
 
 function downloadAssetName(downloadUrl: string): string | undefined {
@@ -50,7 +62,7 @@ function isHttpsUrl(value: string): boolean {
   }
 }
 
-function validateModuleEntry(entry: unknown, index: number, errors: string[]): RadioModuleCatalogEntry | undefined {
+function validateModuleEntry(entry: unknown, index: number, errors: string[], channel: CatalogChannel): RadioModuleCatalogEntry | undefined {
   if (!isRecord(entry)) {
     errors.push(`modules[${index}] must be an object`);
     return undefined;
@@ -92,6 +104,12 @@ function validateModuleEntry(entry: unknown, index: number, errors: string[]): R
 
   if (!isNonEmptyString(entry.version)) {
     errors.push(`${prefix}.version is required`);
+  } else if (channel === 'beta') {
+    if (SEMVER_PATTERN.test(entry.version)) {
+      errors.push(`${prefix}.version: beta catalog entries must use a -beta.n version; received "${entry.version}"`);
+    } else if (!BETA_SEMVER_PATTERN.test(entry.version)) {
+      errors.push(`${prefix}.version must be a major.minor.patch-beta.n semver with n a positive integer`);
+    }
   } else if (!SEMVER_PATTERN.test(entry.version)) {
     errors.push(`${prefix}.version must be a major.minor.patch semver`);
   }
@@ -112,7 +130,7 @@ function validateModuleEntry(entry: unknown, index: number, errors: string[]): R
 
   if (!downloadUrl) {
     errors.push(`${prefix}.downloadUrl must be an https URL`);
-  } else if (modelId && isNonEmptyString(entry.version) && SEMVER_PATTERN.test(entry.version)) {
+  } else if (modelId && isNonEmptyString(entry.version) && versionPatternFor(channel).test(entry.version)) {
     const assetName = expectedAssetName(modelId, entry.version);
 
     if (downloadAssetName(downloadUrl) !== assetName) {
@@ -147,9 +165,13 @@ function validateModuleEntry(entry: unknown, index: number, errors: string[]): R
 }
 
 /**
- * Validate and normalize a catalog.json document.
+ * Validate and normalize a catalog.json document, or catalog-beta.json with `{ channel: 'beta' }`.
  */
-export function validateModuleCatalog(value: unknown): CatalogValidationResult & { catalog?: RadioModuleCatalog } {
+export function validateModuleCatalog(
+  value: unknown,
+  options?: ParseModuleCatalogOptions,
+): CatalogValidationResult & { catalog?: RadioModuleCatalog } {
+  const channel: CatalogChannel = options?.channel === 'beta' ? 'beta' : 'stable';
   const errors: string[] = [];
   const warnings: string[] = [];
 
@@ -178,7 +200,7 @@ export function validateModuleCatalog(value: unknown): CatalogValidationResult &
   const seenIds = new Set<string>();
 
   for (let index = 0; index < value.modules.length; index += 1) {
-    const entry = validateModuleEntry(value.modules[index], index, errors);
+    const entry = validateModuleEntry(value.modules[index], index, errors, channel);
 
     if (!entry) {
       continue;
@@ -209,9 +231,9 @@ export function validateModuleCatalog(value: unknown): CatalogValidationResult &
 }
 
 /**
- * Parse catalog JSON text and validate it.
+ * Parse catalog JSON text and validate it, or catalog-beta.json with `{ channel: 'beta' }`.
  */
-export function parseModuleCatalog(json: string): RadioModuleCatalog {
+export function parseModuleCatalog(json: string, options?: ParseModuleCatalogOptions): RadioModuleCatalog {
   let parsed: unknown;
 
   try {
@@ -221,7 +243,7 @@ export function parseModuleCatalog(json: string): RadioModuleCatalog {
     throw new Error(`Failed to parse module catalog: ${message}`);
   }
 
-  const result = validateModuleCatalog(parsed);
+  const result = validateModuleCatalog(parsed, options);
 
   if (!result.isValid || !result.catalog) {
     throw new Error(`Invalid module catalog: ${result.errors.join(', ')}`);
@@ -232,6 +254,7 @@ export function parseModuleCatalog(json: string): RadioModuleCatalog {
 
 /**
  * Compare dotted semver-like versions. Returns negative if left < right, 0 if equal, positive if left > right.
+ * Numeric only; use compareDriverVersions for driver versions, which may carry -beta.n.
  */
 export function compareSemver(left: string, right: string): number {
   const leftParts = left.split('.').map((part) => Number.parseInt(part, 10) || 0);
@@ -255,6 +278,83 @@ export function compareSemver(left: string, right: string): number {
  */
 export function isApiVersionCompatible(installedApiVersion: string, minApiVersion: string): boolean {
   return compareSemver(installedApiVersion, minApiVersion) >= 0;
+}
+
+interface ParsedDriverVersion {
+  major: number;
+  minor: number;
+  patch: number;
+  beta?: number;
+}
+
+function parseDriverVersion(version: string): ParsedDriverVersion {
+  const betaMatch = BETA_SEMVER_PATTERN.exec(version);
+
+  if (betaMatch) {
+    return {
+      major: Number(betaMatch[1]),
+      minor: Number(betaMatch[2]),
+      patch: Number(betaMatch[3]),
+      beta: Number(betaMatch[4]),
+    };
+  }
+
+  const stableMatch = SEMVER_PATTERN.exec(version);
+
+  if (stableMatch) {
+    return {
+      major: Number(stableMatch[1]),
+      minor: Number(stableMatch[2]),
+      patch: Number(stableMatch[3]),
+    };
+  }
+
+  throw new Error(`driver version must be strict major.minor.patch or major.minor.patch-beta.n: ${version}`);
+}
+
+/**
+ * True when `version` is a beta driver version, `major.minor.patch-beta.n` (ADR 0015), the only form
+ * the beta catalog accepts.
+ */
+export function isBetaDriverVersion(version: string): boolean {
+  return BETA_SEMVER_PATTERN.test(version);
+}
+
+/**
+ * Compare driver versions, strict `major.minor.patch` or `major.minor.patch-beta.n`. Positive when `left` is newer.
+ * A release is newer than a beta of the same `major.minor.patch`; beta counters compare numerically.
+ * Throws on any other form (including leading zeros and surrounding whitespace). Ordering matches utils
+ * `compareDriverVersions` for inputs both accept; this parser is stricter than utils `parseDriverVersion`.
+ */
+export function compareDriverVersions(left: string, right: string): number {
+  const a = parseDriverVersion(left);
+  const b = parseDriverVersion(right);
+
+  if (a.major !== b.major) {
+    return a.major - b.major;
+  }
+
+  if (a.minor !== b.minor) {
+    return a.minor - b.minor;
+  }
+
+  if (a.patch !== b.patch) {
+    return a.patch - b.patch;
+  }
+
+  if (a.beta === undefined && b.beta === undefined) {
+    return 0;
+  }
+
+  if (a.beta === undefined) {
+    return 1;
+  }
+
+  if (b.beta === undefined) {
+    return -1;
+  }
+
+  return a.beta - b.beta;
 }
 
 /**

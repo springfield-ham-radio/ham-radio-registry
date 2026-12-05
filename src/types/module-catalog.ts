@@ -20,7 +20,7 @@ export interface RadioModuleCatalogEntry {
   /** Config `id.name`, e.g. `Baofeng UV-5R`. */
   name: string;
   description?: string;
-  /** Config `version` (driver semver), not the manufacturer git tag. */
+  /** Config `version` (driver semver), not the manufacturer git tag. `major.minor.patch` in the stable catalog, `major.minor.patch-beta.n` in the beta catalog. */
   version: string;
   /** Path inside the zip, e.g. `configs/baofeng-uv5r.json`. */
   config: string;
@@ -28,6 +28,17 @@ export interface RadioModuleCatalogEntry {
   downloadUrl: string;
   /** SHA-256 of the zip as `sha256:<hex>`. */
   integrity: string;
+}
+
+/**
+ * Which catalog document is being read. `stable` is `catalog.json`; `beta` is `catalog-beta.json`, whose
+ * entries all use a `major.minor.patch-beta.n` version (ADR 0015).
+ */
+export type CatalogChannel = 'stable' | 'beta';
+
+export interface ParseModuleCatalogOptions {
+  /** Default `'stable'`. */
+  channel?: CatalogChannel;
 }
 
 export interface CatalogValidationResult {
