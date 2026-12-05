@@ -123,6 +123,8 @@ describe('module catalog beta channel', () => {
     '1.0.0-beta',
     'v1.0.0-beta.1',
     '01.0.0-beta.1',
+    '1.01.0-beta.1',
+    '1.0.01-beta.1',
   ])('should reject invalid beta version %s', (version) => {
     const entry = withVersion(betaEntry, version);
     expect(validateModuleCatalog({ schemaVersion: 3, modules: [entry] }, { channel: 'beta' }).errors).toEqual([
@@ -213,6 +215,14 @@ describe('compareDriverVersions', () => {
       expect(() => compareDriverVersions('1.0.0', bad)).toThrow(driverVersionError(bad));
     },
   );
+
+  it.each(['01.0.0', '1.01.0', '1.0.01', '1.01.0-beta.1', '1.0.01-beta.1', ' 1.0.0', '1.0.0 ', '1.0.0\n', '1.0.0-beta.1 '])(
+    'should throw on leading zeros or surrounding whitespace in %j',
+    (bad) => {
+      expect(() => compareDriverVersions(bad, '1.0.0')).toThrow(driverVersionError(bad));
+      expect(() => compareDriverVersions('1.0.0', bad)).toThrow(driverVersionError(bad));
+    },
+  );
 });
 
 describe('isBetaDriverVersion', () => {
@@ -230,8 +240,11 @@ describe('isBetaDriverVersion', () => {
     '1.0.0-beta',
     '',
     '01.0.0-beta.1',
+    '1.01.0-beta.1',
+    '1.0.01-beta.1',
     ' 1.0.0-beta.1',
-  ])('returns false for %s', (version) => {
+    '1.0.0-beta.1 ',
+  ])('returns false for %j', (version) => {
     expect(isBetaDriverVersion(version)).toBe(false);
   });
 });
