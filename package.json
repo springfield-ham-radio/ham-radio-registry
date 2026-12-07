@@ -42,8 +42,8 @@
     "test:integration": "vitest run test/integration --passWithNoTests"
   },
   "dependencies": {
-    "@springfield/ham-radio-api": "^18.5.1",
-    "@springfield/ham-radio-utils": "^4.19.1",
+    "@springfield/ham-radio-api": "^18.7.0",
+    "@springfield/ham-radio-utils": "^4.22.0",
     "loglayer": "^9.4.0"
   },
   "devDependencies": {
