@@ -1,3 +1,9 @@
+## [2.3.1](https://github.com/springfield-ham-radio/ham-radio-registry/compare/v2.3.0...v2.3.1) (2026-12-14)
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([54394ca](https://github.com/springfield-ham-radio/ham-radio-registry/commit/54394ca8418a61c6c6cf0fc3130a0ced5b98be27))
+
 ## [2.3.0](https://github.com/springfield-ham-radio/ham-radio-registry/compare/v2.2.0...v2.3.0) (2026-12-05)
 
 ### Features
