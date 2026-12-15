@@ -1,3 +1,9 @@
+## [2.3.2](https://github.com/springfield-ham-radio/ham-radio-registry/compare/v2.3.1...v2.3.2) (2026-12-15)
+
+### Bug Fixes
+
+* **deps:** bump the production-npm group across 1 directory with 2 updates ([2350cf4](https://github.com/springfield-ham-radio/ham-radio-registry/commit/2350cf432c7228af6041d26c3e10e3b7802022cb))
+
 ## [2.3.1](https://github.com/springfield-ham-radio/ham-radio-registry/compare/v2.3.0...v2.3.1) (2026-12-14)
 
 ### Bug Fixes
