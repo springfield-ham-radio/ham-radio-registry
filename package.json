@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@springfield/ham-radio-api": "^18.12.0",
-    "@springfield/ham-radio-utils": "^4.25.0",
+    "@springfield/ham-radio-utils": "^4.25.1",
     "loglayer": "^9.4.0"
   },
   "devDependencies": {
