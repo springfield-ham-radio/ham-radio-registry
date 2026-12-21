@@ -167,6 +167,14 @@ describe('validateConfiguration', () => {
       expect(result.errors).toHaveLength(0);
     });
 
+    it('should accept a title-only readMessage with body omitted', () => {
+      const radio = hydratedBaofeng();
+      radio.readMessage = { title: 'Set Menu 9 to PC' };
+      const result = validateConfiguration(radio);
+      expect(result.isValid).toBe(true);
+      expect(result.errors).toHaveLength(0);
+    });
+
     it('should reject an invalid readMessage', () => {
       const radio = hydratedBaofeng();
       radio.readMessage = { title: '   ', body: 'ok' };
@@ -191,12 +199,58 @@ describe('validateConfiguration', () => {
       expect(result.errors).toHaveLength(0);
     });
 
+    it('should accept a title-only writeMessage with body omitted', () => {
+      const radio = hydratedBaofeng();
+      radio.writeMessage = { title: 'Use the micro-USB port' };
+      const result = validateConfiguration(radio);
+      expect(result.isValid).toBe(true);
+      expect(result.errors).toHaveLength(0);
+    });
+
     it('should reject an invalid writeMessage', () => {
       const radio = hydratedBaofeng();
       radio.writeMessage = { title: 'ok', body: 'ok', severity: 'error' };
       const result = validateConfiguration(radio);
       expect(result.isValid).toBe(false);
       expect(result.errors).toContain('writeMessage.severity must be "info" or "warning"');
+    });
+  });
+
+  describe('catMessage', () => {
+    it('should accept a configuration with catMessage omitted', () => {
+      const result = validateConfiguration(hydratedBaofeng());
+      expect(result.isValid).toBe(true);
+      expect(result.errors).toHaveLength(0);
+    });
+
+    it('should accept a valid catMessage with title and body', () => {
+      const radio = hydratedBaofeng();
+      radio.catMessage = {
+        title: 'Connect the CAT cable',
+        body: 'Use the 3.5 mm programming port.',
+        severity: 'info',
+      };
+      const result = validateConfiguration(radio);
+      expect(result.isValid).toBe(true);
+      expect(result.errors).toHaveLength(0);
+    });
+
+    it('should accept a title-only catMessage with body omitted', () => {
+      const radio = hydratedBaofeng();
+      radio.catMessage = { title: 'Connect to the CAT port' };
+      const result = validateConfiguration(radio);
+      expect(result.isValid).toBe(true);
+      expect(result.errors).toHaveLength(0);
+    });
+
+    it('should reject an invalid catMessage', () => {
+      const radio = hydratedBaofeng();
+      radio.catMessage = { title: '   ', body: '   ', severity: 'error' };
+      const result = validateConfiguration(radio);
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('catMessage.title must not be empty');
+      expect(result.errors).toContain('catMessage.body must not be empty');
+      expect(result.errors).toContain('catMessage.severity must be "info" or "warning"');
     });
   });
 });

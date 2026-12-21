@@ -41,6 +41,7 @@ export function validateConfiguration(config: RegistryRadio): ValidationResult {
     errors.push('Configuration must have settings schema');
   }
 
+  appendValidationResult(errors, warnings, validateRadioDialogMessage('catMessage', config.catMessage));
   appendValidationResult(errors, warnings, validateRadioDialogMessage('readMessage', config.readMessage));
   appendValidationResult(errors, warnings, validateRadioDialogMessage('writeMessage', config.writeMessage));
 
