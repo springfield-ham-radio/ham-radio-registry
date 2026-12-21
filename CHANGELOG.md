@@ -1,3 +1,9 @@
+## [2.4.0](https://github.com/springfield-ham-radio/ham-radio-registry/compare/v2.3.2...v2.4.0) (2026-12-21)
+
+### Features
+
+* validate catMessage and bump ham-radio-api to ^18.12.0 ([#57](https://github.com/springfield-ham-radio/ham-radio-registry/issues/57)) ([9db2eee](https://github.com/springfield-ham-radio/ham-radio-registry/commit/9db2eee703e6cae37bb5ca6281ffdb6289bc9848))
+
 ## [2.3.2](https://github.com/springfield-ham-radio/ham-radio-registry/compare/v2.3.1...v2.3.2) (2026-12-15)
 
 ### Bug Fixes
