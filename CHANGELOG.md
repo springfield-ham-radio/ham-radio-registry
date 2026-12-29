@@ -1,3 +1,9 @@
+## [2.4.1](https://github.com/springfield-ham-radio/ham-radio-registry/compare/v2.4.0...v2.4.1) (2026-12-29)
+
+### Bug Fixes
+
+* **catalog:** accept empty writeMemory for read-only drivers ([#68](https://github.com/springfield-ham-radio/ham-radio-registry/issues/68)) ([1f8a4b9](https://github.com/springfield-ham-radio/ham-radio-registry/commit/1f8a4b9b610527118c7d9845070e6c65428da050))
+
 ## [2.4.0](https://github.com/springfield-ham-radio/ham-radio-registry/compare/v2.3.2...v2.4.0) (2026-12-21)
 
 ### Features
