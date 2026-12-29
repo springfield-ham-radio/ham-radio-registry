@@ -33,7 +33,7 @@ export function validateConfiguration(config: RegistryRadio): ValidationResult {
     errors.push('Configuration must have read memory protocol');
   }
 
-  if (!config.writeMemory || config.writeMemory.length === 0) {
+  if (!Array.isArray(config.writeMemory)) {
     errors.push('Configuration must have write memory protocol');
   }
 

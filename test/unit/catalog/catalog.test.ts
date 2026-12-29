@@ -253,6 +253,39 @@ describe('validateConfiguration', () => {
       expect(result.errors).toContain('catMessage.severity must be "info" or "warning"');
     });
   });
+
+  describe('writeMemory', () => {
+    function readOnlyBaofeng(): RegistryRadio {
+      const radio = hydratedBaofeng();
+      radio.writeMemory = [];
+      radio.capabilities.memoryWrite = false;
+      delete radio.memoryMap;
+      delete radio.codec;
+      return radio;
+    }
+
+    it('should accept an empty writeMemory array for read-only drivers', () => {
+      const result = validateConfiguration(readOnlyBaofeng());
+      expect(result.isValid).toBe(true);
+      expect(result.errors).toHaveLength(0);
+    });
+
+    it('should reject when writeMemory is missing', () => {
+      const radio = readOnlyBaofeng();
+      delete (radio as { writeMemory?: RegistryRadio['writeMemory'] }).writeMemory;
+      const result = validateConfiguration(radio);
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Configuration must have write memory protocol');
+    });
+
+    it('should reject when writeMemory is not an array', () => {
+      const radio = readOnlyBaofeng();
+      radio.writeMemory = {} as unknown as RegistryRadio['writeMemory'];
+      const result = validateConfiguration(radio);
+      expect(result.isValid).toBe(false);
+      expect(result.errors).toContain('Configuration must have write memory protocol');
+    });
+  });
 });
 
 describe('RadioCatConfig in hydrated configs', () => {
